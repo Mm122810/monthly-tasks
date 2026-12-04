@@ -136,3 +136,37 @@ function render(){
 }
 function resetForm(){editing=null;$('txt').value='';$('psel').value=0;$('addb').textContent='أضف المهمة';$('cnl').hidden=true}
 function add(){
+  var v=$('txt').value.trim();if(!v){$('txt').focus();return}
+  var d=parseInt($('dsel').value,10)||0,p=parseInt($('psel').value,10)||0;
+  if(editing){editing.t=v;editing.d=d;editing.p=p}else tasks().push({t:v,d:d,p:p,done:false});
+  resetForm();save();render();$('txt').focus();
+}
+$('addb').onclick=add;
+$('cnl').onclick=function(){resetForm();render()};
+$('txt').onkeydown=function(e){if(e.key==='Enter')add()};
+$('clr').onclick=function(){sel=0;render()};
+$('prev').onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);sel=0;resetForm();render()};
+$('next').onclick=function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);sel=0;resetForm();render()};
+$('exp').onclick=function(){
+  var b=new Blob([JSON.stringify(store)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='monthly-tasks-backup.json';
+  document.body.appendChild(a);a.click();a.remove();
+};
+$('imp').onclick=function(){$('file').click()};
+$('file').onchange=function(){
+  var f=this.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      if(!o||typeof o!=='object'||Array.isArray(o))throw 0;
+      if(!confirm('الاسترجاع يستبدل مهامك الحالية. متابعة؟'))return;
+      store=o;save();resetForm();render();alert('تم استرجاع المهام');
+    }catch(e){alert('الملف غير صالح')}
+  };
+  r.readAsText(f);this.value='';
+};
+render();
+</script>
+</body>
+</html>
